@@ -6,7 +6,7 @@ The services each have their own code and release cycle. Platform holds the thin
 
 ## Get the repositories
 
-You'll need Python 3.9+ and Git, signed in to GitHub so Git can reach our private repos (`gh auth login` is the easiest way). Clone platform into an empty project folder, then run this **inside the platform folder**:
+You'll need Python 3.9+ and Git. Our repos are public so the professors can follow the project, but you need to be signed in to GitHub to push (`gh auth login` is the easiest way). Clone platform into an empty project folder, then run this **inside the platform folder**:
 
 ```bash
 python3 scripts/repos.py pull
@@ -57,5 +57,5 @@ All three commands accept `--workspace PATH` if your checkouts live somewhere ot
 - [Folder structure](docs/structure.md): where things go and what belongs in platform.
 - [Microservices](docs/services.md): what each service owns and how they work together.
 - [Development](docs/development.md): the onion structure and what to build first.
-- [Deployment](docs/deployment.md): the plan for CI/CD, Helm and Azure.
+- [Deployment](docs/deployment.md): the plan for CI/CD, Helm and Google Cloud.
 - [Course requirements](docs/project-requirements.md): what the course asks for and what we've chosen to build.

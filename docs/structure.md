@@ -32,16 +32,16 @@ As we implement the local setup and deployment, we'll add:
 | Path | What it's for |
 | --- | --- |
 | `local/compose.yaml` | Running PostgreSQL, NATS and the app locally |
-| `infra/terraform/` | Creating the Azure infrastructure |
-| `deploy/environments/dev/` | Helm values for development |
-| `deploy/environments/prod/` | Helm values for production |
+| `infra/terraform/` | Creating the Google Cloud infrastructure: GKE, Artifact Registry, Workload Identity Federation |
+| `deploy/environments/dev/` | Helm values for dev, one file per service |
+| `deploy/environments/prod/` | Helm values for prod, one file per service |
 | `deploy/infrastructure/` | Shared tools such as Keycloak, Kong and monitoring |
 
 Those paths are planned. They don't exist yet. A Compose file in `local/` can use `../../catalog-service` as a build context to reach the catalog checkout.
 
 ## What stays with a service
 
-Each service owns its source code, tests and database migrations. Its Dockerfile, Helm chart and GitHub Actions workflows live in that repo too. That keeps a service change and its deployment changes together.
+Each service owns its source code, tests and database migrations. Its Dockerfile, Helm chart (in `helm/`) and GitHub Actions workflow live in that repo too. That keeps a service change and its deployment changes together.
 
 API contracts belong to the service that provides them: OpenAPI for REST, protobuf for gRPC and schemas for events. Consumers use versioned contracts. We don't share database models or internal domain entities between services.
 

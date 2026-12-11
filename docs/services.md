@@ -11,7 +11,7 @@ Each service owns one part of Šank. That gives us a clear place for each busine
 | `purchasing-service` | Suppliers, purchase orders and receiving goods | `purchasing_db` |
 | `reporting-service` | Builds dashboard data and exposes GraphQL queries | `reporting_db` |
 
-The React app lives in `frontend`. The Python function in `document-fn` generates PDFs and saves them to Blob Storage. It doesn't need a SQL database.
+The React app lives in `frontend`. The Python function in `document-fn` generates PDFs and saves them to Cloud Storage. It doesn't need a SQL database.
 
 ## Why separate databases?
 

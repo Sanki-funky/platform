@@ -22,7 +22,7 @@ python3 scripts/repos.py pull --workspace ~/projects/sank
 
 ## Add a repository
 
-1. Create it in the `Sanki-funky` organization on GitHub, with `main` as the default branch and an initial README.
+1. Create it in the `Sanki-funky` organization on GitHub as a **public** repository, with `main` as the default branch and an initial README. All our repos are public: the professors need to see them, and on GitHub's free plan the organization variables and prod approvals our workflows use only work in public repos.
 2. Add its name and a one-line description to [repositories.json](../repositories.json) and get that change merged into platform.
 3. Everyone runs `pull`, which clones it.
 

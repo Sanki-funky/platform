@@ -10,6 +10,21 @@ CI/CD and Helm are optional grading items that we've chosen to implement. To cla
 
 The proposal also includes event sourcing/CQRS, gRPC, GraphQL, NATS and the PDF function. We'll add those incrementally once the first service runs in the cloud. The criteria require all mandatory items and at least 50% of total requirements; completing optional work doesn't replace mandatory items.
 
+## Google Cloud instead of Azure
+
+The proposal plans for Azure. We deploy to Google Cloud instead. The design stays the same, and each Azure service has a direct counterpart:
+
+| Proposal (Azure) | What we use (Google Cloud) |
+| --- | --- |
+| Azure Kubernetes Service (AKS) | Google Kubernetes Engine (GKE) |
+| Azure Container Registry (ACR) | Artifact Registry |
+| Azure Functions (`document-fn`) | Cloud Run functions |
+| Blob Storage | Cloud Storage |
+| Azure Database for PostgreSQL | PostgreSQL in the cluster at first, Cloud SQL later |
+| GitHub-to-Azure OIDC | Workload Identity Federation |
+
+Terraform, Helm, GitHub Actions and the tools we run inside the cluster (Kong, cert-manager, Keycloak, NATS, monitoring) are the same on either cloud. Mention the switch in the report.
+
 ## A numbering correction
 
 The proposal's final requirement numbers differ from the criteria. Use these numbers in the report and evidence checklist:

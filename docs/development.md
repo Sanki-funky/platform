@@ -21,7 +21,7 @@ catalog-service/
     proto/
     events/
   migrations/
-  deploy/helm/catalog-service/
+  helm/
   .github/workflows/
   Dockerfile
   .env.example
@@ -54,6 +54,20 @@ The frontend has a UI-oriented structure. The Python function can stay small, wi
 5. Add the UI and remaining workflows in small pieces. Keep a working demo as we go.
 
 For reliable sale events, save the sale and its outbox entry in one database transaction. A background publisher retries delivery and waits for broker acknowledgement. This covers a crash between saving a sale and publishing it.
+
+### When is a service done?
+
+A service counts as done, and ready to be copied as a template, when it has all of the following:
+
+- Its Helm chart works on a local kind cluster and `helm test` passes.
+- A PR runs the test and build checks, and they're required before merging into `main`.
+- A merge into `main` deploys it to dev on GKE automatically.
+- A manual run with approval deploys the same image to prod, and we've tried a rollback once.
+- It has its own in-cluster PostgreSQL, at least one migration, a database check in `/health/ready`, and one small real endpoint that uses the database and is scoped by `tenant_id`.
+
+The last point is the only business logic required. The endpoint stays small: it proves that the database part of the setup works, not that the service is finished. For catalog, that's creating and listing ingredients.
+
+Catalog is the first service to reach this point. The others copy its Dockerfile, chart, workflow and environment values, then change names and ports.
 
 ## Everyday development
 

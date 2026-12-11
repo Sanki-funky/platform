@@ -7,5 +7,5 @@
   {"name":"purchasing-service","description":"Sank suppliers, purchase orders, receiving and document delivery"},
   {"name":"reporting-service","description":"Sank event projections, dashboards and GraphQL queries"},
   {"name":"frontend","description":"Sank React, Vite and TypeScript user interface"},
-  {"name":"document-fn","description":"Sank Python Azure Function for PDF generation and Blob Storage"}
+  {"name":"document-fn","description":"Sank Python Cloud Run function for PDF generation and Cloud Storage"}
 ]
