@@ -77,4 +77,10 @@ Keep Go unit tests beside the package as `*_test.go`. Test database adapters aga
 
 Include tenant scope in the first migrations. Resolve the authorized tenant through verified identity and check location access too. If we use PostgreSQL RLS, the app role must not bypass it; test access using two different tenants.
 
+A tenant is one customer company using Šank. A middleware in `internal/web/httpapi` works out the tenant of each request and puts it into the request context. Handlers and use cases only ever read the tenant from that context.
+
+Until Keycloak is in place, the middleware reads the tenant from an `X-Tenant-ID` header holding a UUID, and rejects requests where it's missing or invalid. Once login works, only the middleware changes: it takes the tenant from the verified token instead.
+
+Tenant-owned tables get a `tenant_id UUID NOT NULL` column with an index. There's no foreign key, because tenants live in tenant-service's database.
+
 Membership and plan checks need a caching/revocation policy so every operation doesn't require a live call to tenant-service. The proposal's separate namespaces for premium tenants can follow later; routing, network policies and data isolation still need to be designed.
