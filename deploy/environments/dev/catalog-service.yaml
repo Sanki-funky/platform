@@ -1,0 +1,14 @@
+# catalog-service in dev (namespace "dev" on GKE).
+# Overrides catalog-service/helm/values.yaml; only list what differs from those defaults.
+# CI sets image.repository and image.tag (the commit SHA), so never set them here.
+
+config:
+  LOG_LEVEL: debug
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

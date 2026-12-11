@@ -1,0 +1,13 @@
+# catalog-service in prod (namespace "prod" on GKE).
+# Overrides catalog-service/helm/values.yaml; only list what differs from those defaults.
+# CI sets image.repository and image.tag (the commit SHA), so never set them here.
+
+replicas: 2
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
