@@ -1,0 +1,91 @@
+# Checks for the platform repo. It deploys nothing; it makes sure a platform
+# change can't break the next service deploy or the infrastructure.
+#
+# - scripts:   unit tests of scripts/repos.py (the `sank` command)
+# - values:    renders each service's Helm chart, from that service's repo,
+#              with its dev and prod values from deploy/environments/
+# - terraform: formatting and validation of infra/terraform, offline (no
+#              cloud access, no state)
+
+name: platform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels the PR's older run. Runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+  values:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HELM_VERSION: v4.3.0        # same as the services' workflows
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5     # only installs helm; nothing Azure-specific
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Lint and render every service chart with its environment values
+        run: |
+          status=0
+          for values in deploy/environments/*/*.yaml; do
+            env="$(basename "$(dirname "$values")")"
+            repo="$(basename "$values" .yaml)"
+            if [ ! -d "$RUNNER_TEMP/charts/$repo" ]; then
+              git clone --quiet --depth 1 "https://github.com/Sanki-funky/$repo.git" "$RUNNER_TEMP/charts/$repo"
+            fi
+            # The values usually reach platform before the service's chart is
+            # merged, so a missing chart is a warning, not a failure.
+            if [ ! -f "$RUNNER_TEMP/charts/$repo/helm/Chart.yaml" ]; then
+              echo "::warning file=$values::$repo has no helm/ chart on main yet, skipped"
+              continue
+            fi
+            echo "::group::$repo ($env)"
+            if helm lint "$RUNNER_TEMP/charts/$repo/helm" --strict -f "$values" &&
+               helm template check "$RUNNER_TEMP/charts/$repo/helm" -f "$values" > /dev/null; then
+              echo "::endgroup::"
+            else
+              echo "::endgroup::"
+              echo "::error file=$values::$repo's chart fails with these $env values"
+              status=1
+            fi
+          done
+          exit "$status"
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.15.0"
+          terraform_wrapper: false
+      - name: Formatting
+        run: terraform fmt -check -recursive -diff
+      - name: Init without the state backend
+        run: terraform init -backend=false -input=false
+      - name: Validate
+        run: terraform validate -no-color
