@@ -30,23 +30,25 @@ On Windows (PowerShell), use `python .\scripts\repos.py pull` and so on.
 
 Typical flow: `git switch -c feature/menu-prices` in the repo you're changing, commit, then `push` and open the PR from the link. After it's merged, `git switch main` and `pull`.
 
-### Run it from any folder
+### Use `sank` from any folder
 
-The script always works on the folder around platform, wherever you run it from. To avoid typing the path, add an alias once.
-
-macOS/Linux, in `~/.zshrc` or `~/.bashrc` (use your own path):
+On macOS/Linux (Bash or Zsh), run this once inside `platform/`. It creates a launcher that forwards commands to this checkout’s Python script.
 
 ```bash
-alias sank='python3 "$HOME/path/to/PROJECT/platform/scripts/repos.py"'
+mkdir -p ~/.local/bin
+printf '#!/usr/bin/env bash\nexec python3 %q "$@"\n' "$PWD/scripts/repos.py" > ~/.local/bin/sank
+chmod +x ~/.local/bin/sank
 ```
 
-Windows, in your PowerShell profile (`notepad $PROFILE`):
+If `~/.local/bin` is missing from your `PATH`, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` or `~/.bashrc` and open a new terminal.
+
+On Windows, add this to your PowerShell profile using your checkout’s path.
 
 ```powershell
 function sank { python "C:\path\to\PROJECT\platform\scripts\repos.py" @args }
 ```
 
-Then `sank status`, `sank pull` and `sank push` work in `PROJECT/`, `PROJECT/platform`, inside any service, anywhere.
+Run `sank status`, `sank pull`, or `sank push` from anywhere in the project.
 
 The output is coloured when you run it in a terminal. Set `NO_COLOR=1` to turn that off.
 
