@@ -25,6 +25,29 @@ python3 scripts/repos.py pull --workspace ~/projects/sank
 1. Create it in the `Sanki-funky` organization on GitHub as a **public** repository, with `main` as the default branch and an initial README. All our repos are public: the professors need to see them, and on GitHub's free plan the organization variables and prod approvals our workflows use only work in public repos.
 2. Add its name and a one-line description to [repositories.json](../repositories.json) and get that change merged into platform.
 3. Everyone runs `pull`, which clones it.
+4. Once its CI workflow has run on a PR, protect `main` (next section).
+
+## Protecting main
+
+Every repo with a CI workflow has a ruleset called `main` on its default branch:
+
+- `main` can't be deleted or force-pushed.
+- Changes arrive through a pull request with 1 approving review.
+- The CI checks must pass. For the services these are the `test` and `build` jobs. For platform they're `scripts`, `values` and `terraform`.
+- Nobody can bypass it, admins included.
+
+A ruleset can only require checks that have already run, so add it after the first CI run. The
+quickest way is to copy catalog-service's ruleset (needs repo admin rights):
+
+```bash
+id=$(gh api repos/Sanki-funky/catalog-service/rulesets --jq '.[] | select(.name == "main") | .id')
+gh api repos/Sanki-funky/catalog-service/rulesets/$id \
+  --jq '{name, target, enforcement, conditions, bypass_actors, rules}' > ruleset.json
+gh api -X POST repos/Sanki-funky/<repo>/rulesets --input ruleset.json
+```
+
+If the repo's jobs are named differently, edit `required_status_checks` in `ruleset.json` before the
+last command. Check the result under **Settings → Rules → Rulesets**.
 
 ## Check the script locally
 
@@ -33,3 +56,5 @@ The tests use temporary Git repositories on your machine. They don't contact Git
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
+
+CI runs them on every platform PR, in the `scripts` job of [.github/workflows/ci.yml](../.github/workflows/ci.yml). The same workflow renders each service's Helm chart with its dev and prod values (`values`) and validates the Terraform code (`terraform`).
