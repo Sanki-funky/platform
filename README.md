@@ -52,6 +52,19 @@ The output is coloured when you run it in a terminal. Set `NO_COLOR=1` to turn t
 
 All three commands accept `--workspace PATH` if your checkouts live somewhere other than the folder around platform. The script handles repositories only. It doesn't start services or deploy the app. [Repository setup](docs/repository-setup.md) has the details, plus how to add a new repository.
 
+## Local Kubernetes
+
+We test Helm charts on a local [kind](https://kind.sigs.k8s.io/) cluster named `sank` before they go to GKE. kind runs each node as a Docker container. Create the cluster once with `kind create cluster --name sank`; each service's README shows how to install it there.
+
+kind has no stop command, so stop and start its containers instead. Your releases and loaded images are kept:
+
+```bash
+docker stop $(docker ps -q --filter label=io.x-k8s.kind.cluster=sank)    # done for the day
+docker start $(docker ps -aq --filter label=io.x-k8s.kind.cluster=sank)  # back to work
+```
+
+Quitting Docker Desktop stops the cluster too. To remove one service, run `helm uninstall <release> -n sank`, for example `helm uninstall tenant -n sank`. To start over completely, run `kind delete cluster --name sank`.
+
 ## Project docs
 
 - [Folder structure](docs/structure.md): where things go and what belongs in platform.
