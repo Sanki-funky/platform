@@ -11,3 +11,15 @@ resources:
   limits:
     cpu: 500m
     memory: 256Mi
+
+# The chart's own Postgres. Google Cloud disks are at least 10 GB, so ask for that
+# (the chart's 1Gi default is for kind). A PVC can grow later but never shrink.
+postgresql:
+  storage: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
