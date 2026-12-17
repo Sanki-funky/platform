@@ -70,6 +70,10 @@ jobs:
             fi
           done
           exit "$status"
+      - name: Render the shared infrastructure for dev and prod
+        run: |
+          deploy/infrastructure/install.sh dev --dry-run
+          deploy/infrastructure/install.sh prod --dry-run
 
   terraform:
     runs-on: ubuntu-latest
