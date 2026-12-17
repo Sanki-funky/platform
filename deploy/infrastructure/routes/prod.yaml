@@ -1,0 +1,2 @@
+# Routes in prod: http://<gateway ip>.sslip.io
+host: 34.38.51.33.sslip.io

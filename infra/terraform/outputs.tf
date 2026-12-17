@@ -21,3 +21,8 @@ output "get_credentials" {
   description = "Command that points kubectl at the cluster."
   value       = "gcloud container clusters get-credentials ${google_container_cluster.sank.name} --location ${google_container_cluster.sank.location} --project ${var.project_id}"
 }
+
+output "gateway_ip" {
+  description = "Public IP address of the gateway. Kong's values in deploy/infrastructure/ use it."
+  value       = google_compute_address.gateway.address
+}

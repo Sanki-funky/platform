@@ -1,4 +1,7 @@
-# Installs the shared infrastructure (NATS for now) with deploy/infrastructure/install.sh.
+# Installs the shared infrastructure of one namespace (NATS and the routes through
+# Kong) with deploy/infrastructure/install.sh. Kong itself is cluster-wide and is
+# installed by hand (install.sh cluster), because this workflow's account can't
+# create cluster-wide objects. See deploy/infrastructure/README.md.
 #
 # Push to main that changes deploy/infrastructure/: installs into namespace dev.
 # Manual run (Actions → infra → Run workflow): pick dev or prod. Prod waits until

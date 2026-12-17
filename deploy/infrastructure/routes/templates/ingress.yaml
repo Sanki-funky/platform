@@ -1,0 +1,48 @@
+{{- $host := required "routes: set host in dev.yaml or prod.yaml" .Values.host -}}
+# The app itself.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend
+  labels:
+    {{- include "routes.labels" . | nindent 4 }}
+spec:
+  ingressClassName: kong
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.frontend.service }}
+                port:
+                  number: {{ .Values.frontend.port }}
+{{- range .Values.apis }}
+---
+# /api/{{ .name }}/... → {{ .name }}:{{ .port }}/... One Ingress per service, so a
+# service that isn't deployed yet doesn't affect the others' routes.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-{{ .name }}
+  labels:
+    {{- include "routes.labels" $ | nindent 4 }}
+  annotations:
+    # The service gets /ingredients, not /api/catalog/ingredients.
+    konghq.com/strip-path: "true"
+spec:
+  ingressClassName: kong
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /api/{{ .name }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .name }}
+                port:
+                  number: {{ .port }}
+{{- end }}

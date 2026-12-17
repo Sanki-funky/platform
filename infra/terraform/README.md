@@ -5,6 +5,7 @@ Terraform for everything our deployments need in Google Cloud. It creates:
 - the APIs the project uses
 - **Artifact Registry** `sank`: one Docker repository for all service images, tagged with the commit SHA. Old images are cleaned up, but the 20 newest per image are always kept for rollbacks.
 - **GKE**: one zonal Standard cluster `sank` for both environments (namespaces `dev` and `prod`), with one node pool. The nodes run as their own service account, which can write logs and metrics and pull our images.
+- **A reserved public IP address** `gateway` for Kong, the one public entry point (`terraform output gateway_ip`).
 - **Workload Identity Federation**: GitHub Actions in a `Sanki-funky` repository can act as the `github-deployer` service account without stored keys. That account can push images and deploy to the cluster.
 
 Kubernetes objects (the services, NATS, Kong, …) aren't managed here. Helm installs them.
