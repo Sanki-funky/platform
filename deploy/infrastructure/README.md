@@ -16,8 +16,8 @@ The gateway has one reserved public IP (Terraform: `terraform output gateway_ip`
 
 | Environment | Address |
 | --- | --- |
-| dev | http://dev.GATEWAY_IP.sslip.io |
-| prod | http://GATEWAY_IP.sslip.io |
+| dev | http://dev.34.38.51.33.sslip.io |
+| prod | http://34.38.51.33.sslip.io |
 
 In each environment:
 

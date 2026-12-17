@@ -21,7 +21,7 @@ gateway:
     type: LoadBalancer
     # The reserved address from Terraform (terraform output gateway_ip). Change it
     # together with the hosts in ../routes/dev.yaml and prod.yaml.
-    loadBalancerIP: "GATEWAY_IP"
+    loadBalancerIP: "34.38.51.33"
   # Kong Manager (the admin web UI) isn't needed: the configuration comes from Kubernetes.
   manager:
     enabled: false
