@@ -1,0 +1,30 @@
+# NATS with JetStream, one server per namespace (dev and prod), at nats://nats:4222.
+# Overrides the official chart's defaults: helm show values nats --repo https://nats-io.github.io/k8s/helm/charts/
+# The services create their own streams (sales-service and inventory-service both
+# create SALES if it's missing), so nothing here knows about streams.
+
+config:
+  jetstream:
+    enabled: true
+    fileStore:
+      # Events are stored on a disk, so they survive a restart of the pod. 10Gi is
+      # the smallest Google Cloud disk.
+      pvc:
+        size: 10Gi
+
+container:
+  env:
+    # Lets the Go runtime keep memory under the limit instead of being killed.
+    GOMEMLIMIT: 230MiB
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+# nats-box is a pod with the `nats` command line tool, for looking at streams by
+# hand. The chart's helm test also runs in it. Only dev keeps it running (dev.yaml).
+natsBox:
+  enabled: false

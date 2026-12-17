@@ -1,0 +1,6 @@
+# NATS in dev: what differs from values.yaml.
+
+# Keep nats-box running, so we can look at streams and events:
+#   kubectl exec -n dev deploy/nats-box -- nats stream ls
+natsBox:
+  enabled: true

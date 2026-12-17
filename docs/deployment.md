@@ -67,7 +67,7 @@ The trial may end before the final submission. If it does, link the project to t
 
 ## Shared tools
 
-Platform will configure the gateway and TLS, Keycloak, NATS, and the monitoring stack. Kong is both the ingress controller and the API gateway, and it's the only thing with a public IP. The services, frontend included, stay internal to the cluster. Add structured application logs early; central collection and dashboards can follow once the first deployment works.
+Platform configures the shared tools in `deploy/infrastructure/` (see its README). **NATS** with JetStream is there already. The gateway and TLS, Keycloak and the monitoring stack will follow. Kong is both the ingress controller and the API gateway, and it's the only thing with a public IP. The services, frontend included, stay internal to the cluster. Add structured application logs early; central collection and dashboards can follow once the first deployment works.
 
 - [Helm chart format](https://helm.sh/docs/topics/charts/)
 - [Authenticating GitHub Actions to Google Cloud](https://github.com/google-github-actions/auth)

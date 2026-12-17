@@ -1,0 +1,59 @@
+# Installs the shared infrastructure (NATS for now) with deploy/infrastructure/install.sh.
+#
+# Push to main that changes deploy/infrastructure/: installs into namespace dev.
+# Manual run (Actions → infra → Run workflow): pick dev or prod. Prod waits until
+# the other teammate approves it in the prod environment.
+#
+# Same login as the services' workflows: Workload Identity Federation with the
+# organization variables, no secrets.
+
+name: infra
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - deploy/infrastructure/**
+      - .github/workflows/infra.yml
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Namespace to install into
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  contents: read
+
+env:
+  HELM_VERSION: v4.3.0        # same as the services' workflows
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment || 'dev' }}
+    concurrency:              # one install per namespace at a time; a newer one waits
+      group: infra-${{ inputs.environment || 'dev' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write         # OIDC token for Google Cloud
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ vars.GKE_CLUSTER }}
+          location: ${{ vars.GKE_LOCATION }}
+      - uses: azure/setup-helm@v5     # only installs helm; nothing Azure-specific
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Install
+        env:
+          TARGET: ${{ inputs.environment || 'dev' }}
+        run: deploy/infrastructure/install.sh "$TARGET"
