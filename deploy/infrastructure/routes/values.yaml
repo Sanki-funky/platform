@@ -1,0 +1,26 @@
+# The routes through Kong in one namespace. dev.yaml and prod.yaml set the host.
+#
+#   http://<host>/                     → frontend
+#   http://<host>/api/<service>/...    → that service, without the /api/<service> prefix
+#
+# The frontend calls the same paths in development, where Vite does this job
+# (frontend/vite.config.ts).
+
+# The address the namespace is reached at. <ip>.sslip.io is a free DNS name that
+# points at <ip>, so we need no domain of our own.
+host: ""
+
+frontend:
+  service: frontend
+  port: 8080
+
+# A route for a service that isn't deployed yet answers 503 until it is.
+apis:
+  - name: catalog
+    port: 8080
+  - name: tenant
+    port: 8081
+  - name: sales
+    port: 8082
+  - name: inventory
+    port: 8083

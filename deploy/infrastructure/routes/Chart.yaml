@@ -1,0 +1,5 @@
+apiVersion: v2
+name: routes
+description: Šank's routes through the gateway (Kong) in one namespace
+type: application
+version: 0.1.0

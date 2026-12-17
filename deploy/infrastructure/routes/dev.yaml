@@ -1,0 +1,2 @@
+# Routes in dev: http://dev.<gateway ip>.sslip.io
+host: dev.GATEWAY_IP.sslip.io

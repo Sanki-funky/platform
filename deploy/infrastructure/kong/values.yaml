@@ -1,0 +1,34 @@
+# Kong: the API gateway and ingress controller for the whole cluster, in namespace
+# kong. It's the only thing with a public IP. The routes to our apps are Ingress
+# objects in dev and prod (../routes), which Kong picks up by itself.
+# Overrides the kong/ingress chart: helm show values ingress --repo https://charts.konghq.com
+# Kong runs without a database: its whole configuration comes from those Ingress objects.
+
+controller:
+  ingressController:
+    ingressClass: kong
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+gateway:
+  replicaCount: 1
+  proxy:
+    type: LoadBalancer
+    # The reserved address from Terraform (terraform output gateway_ip). Change it
+    # together with the hosts in ../routes/dev.yaml and prod.yaml.
+    loadBalancerIP: "GATEWAY_IP"
+  # Kong Manager (the admin web UI) isn't needed: the configuration comes from Kubernetes.
+  manager:
+    enabled: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi

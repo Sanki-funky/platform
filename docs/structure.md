@@ -35,7 +35,7 @@ As we implement the local setup and deployment, we'll add:
 | `infra/terraform/` | Creating the Google Cloud infrastructure: GKE, Artifact Registry, Workload Identity Federation |
 | `deploy/environments/dev/` | Helm values for dev, one file per service |
 | `deploy/environments/prod/` | Helm values for prod, one file per service |
-| `deploy/infrastructure/` | Shared tools: NATS now; Kong, Keycloak and monitoring later. `install.sh` installs them |
+| `deploy/infrastructure/` | Shared tools: Kong and its routes, and NATS now; Keycloak and monitoring later. `install.sh` installs them |
 
 Those paths are planned. They don't exist yet. A Compose file in `local/` can use `../../catalog-service` as a build context to reach the catalog checkout.
 

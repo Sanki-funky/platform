@@ -1,0 +1,11 @@
+# frontend in dev (namespace "dev" on GKE), at http://dev.<gateway ip>.sslip.io.
+# Overrides frontend/helm/values.yaml; only list what differs from those defaults.
+# CI sets image.repository and image.tag (the commit SHA), so never set them here.
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
