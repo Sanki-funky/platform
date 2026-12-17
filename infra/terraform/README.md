@@ -39,15 +39,24 @@ You need the **Owner** role on the project, a linked billing account (free trial
 ```sh
 gcloud auth login
 gcloud auth application-default login
-gcloud auth application-default set-quota-project sank-dev-517513
+gcloud auth application-default set-quota-project sank-517919
+```
+
+If signing in doesn't work on your laptop, use **Cloud Shell** instead: the `>_` button at the top of the Google Cloud console. It's already signed in, so skip the commands above. Install Terraform into your home folder, which Cloud Shell keeps between sessions, and run everything below from a clone of this repo:
+
+```sh
+V=$(curl -fsSL https://checkpoint-api.hashicorp.com/v1/check/terraform | jq -r .current_version)
+mkdir -p ~/bin && curl -fsSLo /tmp/tf.zip https://releases.hashicorp.com/terraform/${V}/terraform_${V}_linux_amd64.zip
+unzip -o /tmp/tf.zip terraform -d ~/bin && export PATH=~/bin:$PATH
+git clone https://github.com/Sanki-funky/platform.git ~/platform && cd ~/platform/infra/terraform
 ```
 
 Terraform keeps its state in a Cloud Storage bucket, so we both work from the same state. Create the bucket once (Terraform can't create the bucket that holds its own state):
 
 ```sh
-gcloud services enable serviceusage.googleapis.com cloudresourcemanager.googleapis.com storage.googleapis.com --project sank-dev-517513
-gcloud storage buckets create gs://sank-dev-517513-tfstate --project sank-dev-517513 --location europe-west1 --uniform-bucket-level-access --public-access-prevention
-gcloud storage buckets update gs://sank-dev-517513-tfstate --versioning
+gcloud services enable serviceusage.googleapis.com cloudresourcemanager.googleapis.com storage.googleapis.com --project sank-517919
+gcloud storage buckets create gs://sank-517919-tfstate --project sank-517919 --location europe-west1 --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets update gs://sank-517919-tfstate --versioning
 ```
 
 Versioning keeps older copies of the state, in case one gets damaged.
@@ -57,7 +66,7 @@ Versioning keeps older copies of the state, in case one gets damaged.
 From this folder:
 
 ```sh
-terraform init -backend-config="bucket=sank-dev-517513-tfstate"
+terraform init -backend-config="bucket=sank-517919-tfstate"
 terraform plan
 terraform apply
 ```
