@@ -19,7 +19,7 @@ Run formatting and static checks, then tests and compilation. Check that the Doc
 
 A PR doesn't deploy anything.
 
-A separate workflow, `.github/workflows/pr-review.yml`, reviews every PR with Claude, using the rules in [review/](review/README.md). It approves the PR if it finds no blocker.
+A separate workflow, `.github/workflows/pr-review.yml`, reviews PRs with Claude, using the rules in [review/](review/README.md). It approves a PR if it finds no blocker. It skips drafts, forks and Dependabot PRs, so a person reviews those.
 
 ## What happens after a merge?
 
