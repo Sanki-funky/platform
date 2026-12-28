@@ -72,5 +72,6 @@ Quitting Docker Desktop stops the cluster too. To remove one service, run `helm 
 - [Folder structure](docs/structure.md): where things go and what belongs in platform.
 - [Microservices](docs/services.md): what each service owns and how they work together.
 - [Development](docs/development.md): the onion structure and what to build first.
+- [Review guide](docs/review/README.md): what to check in a pull request, by topic, based on the lectures.
 - [Deployment](docs/deployment.md): the plan for CI/CD, Helm and Google Cloud.
 - [Course requirements](docs/project-requirements.md): what the course asks for and what we've chosen to build.
