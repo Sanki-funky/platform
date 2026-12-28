@@ -19,9 +19,11 @@ Run formatting and static checks, then tests and compilation. Check that the Doc
 
 A PR doesn't deploy anything.
 
+A separate workflow, `.github/workflows/pr-review.yml`, reviews every PR with Claude, using the rules in [review/](review/README.md). It approves the PR if it finds no blocker.
+
 ## What happens after a merge?
 
-Each repo has one workflow, `.github/workflows/ci-cd.yml`. It runs on every push to `main`. Since changes reach `main` only through reviewed PRs, that means every merge.
+Each repo is deployed by one workflow, `.github/workflows/ci-cd.yml`. It runs on every push to `main`. Since changes reach `main` only through reviewed PRs, that means every merge.
 
 The workflow builds an image tagged with the commit SHA, pushes it to Artifact Registry and deploys the service to dev. It waits for the rollout and runs a smoke test (`helm test`), so a successful build doesn't get mistaken for a successful deployment.
 
