@@ -29,11 +29,11 @@ python3 scripts/repos.py pull --workspace ~/projects/sank
 
 ## Protecting main
 
-Every repo with a CI workflow has a ruleset called `main` on its default branch:
+Every repo has a ruleset called `main` on its default branch:
 
 - `main` can't be deleted or force-pushed.
 - Changes arrive through a pull request with 1 approving review.
-- The CI checks must pass. For the services these are the `test` and `build` jobs. For platform they're `scripts`, `values` and `terraform`.
+- The CI checks must pass. For the services these are the `test` and `build` jobs. For platform they're `scripts`, `values` and `terraform`. sales, purchasing, reporting and document-fn have no CI yet, so their rulesets don't require any checks. When one of them gets CI, add its checks to the existing ruleset under **Settings → Rules → Rulesets**.
 - Nobody can bypass it, admins included.
 
 A ruleset can only require checks that have already run, so add it after the first CI run. The
